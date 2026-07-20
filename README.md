@@ -15,6 +15,7 @@ flowchart LR
 ## Documentation
 
 - [Project Overview](docs/project-overview.md) — the problem, goals, scope, and stakeholders
+- [Business Rules](docs/business-rules.md) — the approval policy translated into testable rules
 
 ## Structure
 

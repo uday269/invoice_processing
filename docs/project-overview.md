@@ -24,7 +24,9 @@ flowchart TD
 
 **What it costs:** about $31,800 a year — clerk time ~$24,600, rework ~$2,000, missed discounts ~$2,000, late fees and one duplicate payment ~$3,200.
 
-**Why it happens:** the payment decision process has never been written down. It lives in one clerk's head and a handbook nobody opens. The real work here is making that decision process explicit — automation follows from it.
+**Why it happens:** the payment decision process exists on paper — the Invoice Processing and Approval Policy (FIN-INV-001) — but it has never been translated into anything a system can apply. It gets applied from memory, inconsistently. The real work here is turning that policy into explicit rules; automation follows from it.
+
+The policy is the source for every rule in this project. See [Business Rules](business-rules.md).
 
 ## What we're building
 
@@ -49,15 +51,19 @@ A workflow that reads invoices, applies payment policy as explicit rules, and ro
 | Track status and keep an audit trail | Nobody can currently answer "where is invoice 4471?" |
 | Catch early-payment discounts | Missed on ~20% of eligible invoices |
 | Catch duplicate invoices | One duplicate paid in the last 12 months |
+| Screen for fraud indicators | Policy requires it; no control exists today |
+| Match invoices to POs and receiving reports | Policy makes the three-way match the core approval test |
 
 ## What we are not building
 
 - Payment execution — that stays a treasury function
 - General ledger posting
-- Vendor onboarding
-- Purchase order matching
-- Multi-currency support (USD only)
-- Credit memos and partial payments
+- Vendor onboarding, and creating or approving purchase orders
+- Creating receiving reports
+- Currency conversion — non-USD invoices are detected and sent to manual review, not converted
+- Processing credit memos — they're detected and sent to manual review
+
+The system **reads** purchase orders and receiving reports to perform the three-way match. It does not create or manage them; those come from existing systems and are treated as reference data.
 
 We are also **not** removing humans from approval, and we are **not** assuming the extraction will always be correct. The design treats extraction errors as normal and handles them with confidence scoring and human review.
 
@@ -91,8 +97,8 @@ Two limits that matter more than the targets above:
 | Vendor list is accurate and complete | Vendor matching fails |
 | Most invoices are text-based PDFs, not scans | Heavier OCR dependency; accuracy target at risk |
 | All invoices are in USD | Needs multi-currency, which is out of scope |
-| Written payment policy exists and we can get it | Rules must be rebuilt from interviews alone |
-| The three-tier approval structure is what's actually used | Routing sends invoices to the wrong people |
+| The five approval bands in the policy match actual delegated authority | Routing sends invoices to the wrong people |
+| PO and receiving report data is available and reliable | The three-way match can't run, and most invoices fail |
 
 Each of these becomes a question in the stakeholder interviews.
 
