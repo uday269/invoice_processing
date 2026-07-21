@@ -15,8 +15,7 @@ Who uses the system and what they do with it. Each use case follows a standard t
 | CFO | Primary | Approves over $100,000; grants exception overrides |
 | Vendor | External | Sends invoices — never touches the system |
 
-<img width="1843" height="2178" alt="use-cases" src="https://github.com/user-attachments/assets/664c4e64-41bc-433b-b91f-373126ddbde1" />
-
+![](../diagrams/use-cases.png)
 
 ## CRUD coverage
 

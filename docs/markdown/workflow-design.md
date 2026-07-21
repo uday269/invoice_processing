@@ -12,7 +12,7 @@ This is why the same invoice always produces the same decision, and why the syst
 
 ## Processing pipeline
 
-![](diagrams/processing-pipeline.png)
+![](../diagrams/processing-pipeline.png)
 
 | Stage | What happens | Who does it |
 |---|---|---|
@@ -94,7 +94,7 @@ Review is about **data**, not decisions. A reviewer fixes a misread total; they 
 
 ## Invoice states
 
-![](diagrams/invoice-states.png)
+![](../diagrams/invoice-states.png)
 
 | State | Meaning | Exit |
 |---|---|---|
