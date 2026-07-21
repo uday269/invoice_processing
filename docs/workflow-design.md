@@ -130,11 +130,13 @@ The system never crashes on a bad invoice. Every failure has a destination.
 
 That last one matters. An unrecognised vendor is not a system error; it's exactly the case VEN-01 exists to catch. Failing loudly at extraction would lose the audit record of a denial that should be recorded.
 
-## Open questions
+## Decisions reflected here
 
-| # | Issue |
+| Decision | Effect |
 |---|---|
-| 1 | Confidence thresholds of 0.90 and 0.70 are starting values. They should be tuned against the labeled invoice set once it exists. |
-| 2 | Should a reviewer be able to correct a field the system marked as confident? Argues for showing every field as editable, against making review slower. |
-| 3 | How long do we retry a failed LLM call before parking the invoice for manual entry? |
-| 4 | If OCR quality is poor across the board, is manual entry of scans an acceptable fallback for this release? |
+| D-12 | Confidence thresholds 0.90 / 0.70, stored as parameters and tuned during testing |
+| D-13 | Every field is editable in review; corrections to confident fields are logged as confidence misses |
+| D-14 | Three retries with exponential backoff, then Needs Review with raw text attached |
+| D-15 | Partial OCR goes to Needs Review, not Extraction Failed |
+
+Full reasoning in [Design Decisions](design-decisions.md).

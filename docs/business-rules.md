@@ -46,7 +46,7 @@ Fraud screening sits at stage 3, before anything that could approve an invoice. 
 | VAL-02 | Line extended totals plus freight plus tax must equal the invoice total, within $0.01 | Manual Review |
 | VAL-03 | Invoice date must not be in the future | Manual Review |
 | VAL-04 | Currency must be USD | Manual Review |
-| VAL-05 | Invoice submitted more than 180 days after shipment | Deny |
+| VAL-05 | Invoice submitted more than 180 days after goods were received (D-02) | Deny |
 
 VAL-02 is the main defence against a bad extraction. If the numbers we read don't add up, we don't trust any of them.
 
@@ -65,13 +65,13 @@ Any of these routes the invoice to the Finance Director before payment.
 |---|---|---|
 | FRD-01 | Vendor banking details changed within the last 30 days | Escalate |
 | FRD-02 | Invoice address doesn't match the vendor master record | Escalate |
-| FRD-03 | Three or more invoices from one vendor within 30 days, each within 10% below an approval threshold | Escalate |
+| FRD-03 | Three or more invoices from one vendor within 30 days, each totalling 90–100% of a band ceiling (D-05) | Escalate |
 | FRD-04 | Invoice total is a round number with no supporting line detail | Escalate |
 | FRD-05 | Unit price more than 25% above the same item's last purchase | Escalate |
 | FRD-06 | Invoice notes request rush payment or wire transfer | Escalate |
 | FRD-07 | Invoice received outside business hours or on a weekend | Flag only |
 
-FRD-03 and FRD-05 need thresholds the policy doesn't specify. The numbers above are proposals — see open questions.
+FRD-03 and FRD-05 use thresholds the policy leaves undefined; the values are set in D-05 and stored as rule parameters, so they can be tuned without a code change.
 
 ## 4. Vendor
 
@@ -104,6 +104,7 @@ FRD-03 and FRD-05 need thresholds the policy doesn't specify. The numbers above 
 | VAR-04 | Invoice total more than 5% above the PO total | Deny |
 | VAR-05 | Freight charges exceed the purchase agreement | Manual Review |
 | VAR-06 | Credit memo included on the invoice | Manual Review |
+| VAR-07 | Invoice total more than 5% **below** the PO total (D-04) | Manual Review |
 
 ## 7. Budget
 
@@ -117,18 +118,23 @@ FRD-03 and FRD-05 need thresholds the policy doesn't specify. The numbers above 
 |---|---|---|
 | AUTO-01 | All of: total under $1,000 · approved vendor · three-way match successful · price variance under 2% · quantity matches receiving · no duplicate · budget available · no rule violation · no fraud flag | Auto-Approve |
 
-Everything else goes to a human.
+Everything else goes to a human. Auto-approved invoices appear in the Purchasing Supervisor's daily digest and may be reversed before payment is issued (D-06).
 
 ## 9. Approval routing
 
+Bands are continuous to the cent, upper bound inclusive (D-01).
+
 | ID | Invoice total | Approver |
 |---|---|---|
-| APR-01 | Under $2,500 | Purchasing Supervisor |
-| APR-02 | $2,500 – $10,000 | Department Manager |
-| APR-03 | $10,001 – $50,000 | Operations Director |
-| APR-04 | $50,001 – $100,000 | Finance Director |
-| APR-05 | Over $100,000 | Chief Financial Officer |
+| APR-01 | up to $2,499.99 | Purchasing Supervisor |
+| APR-02 | $2,500.00 – $10,000.00 | Department Manager |
+| APR-03 | $10,000.01 – $50,000.00 | Operations Director |
+| APR-04 | $50,000.01 – $100,000.00 | Finance Director |
+| APR-05 | $100,000.01 and above | Chief Financial Officer |
 | APR-06 | Required approver has not responded | Pending Approval |
+| APR-08 | No approver response after 3 business days | Reminder sent (D-08) |
+| APR-09 | No approver response after 5 business days | Escalate to the next band, recorded in history (D-08) |
+| APR-10 | Approver is absent with a recorded delegation | Delegate acts under the delegator's limit; both names recorded (D-09) |
 | APR-07 | The person who entered the invoice cannot be the approver | Reassign to next approver |
 
 ## 10. Payment terms
@@ -137,6 +143,7 @@ Everything else goes to a human.
 |---|---|---|
 | PAY-01 | Domestic vendor, no negotiated terms | Net 30 |
 | PAY-02 | International vendor, no negotiated terms | Net 45 |
+| PAY-05 | Vendor is international **and** invoice is USD | Net 45 applies; VAL-04 does not fire (D-07) |
 | PAY-03 | Invoice notes offer an early-payment discount | Flag the discount deadline and surface it to the approver |
 | PAY-04 | Negotiated terms exist on the vendor record | Negotiated terms override PAY-01 and PAY-02 |
 
@@ -161,16 +168,4 @@ Overrides are logged with who, when, and why. Nothing is ever silently reversed.
 
 Records are retained for seven years.
 
-## Open questions for the professor
-
-The policy is clear on most things. These need a decision before we build:
-
-| # | Issue |
-|---|---|
-| 1 | The approval table jumps from "$2,500–$10,000" to "$10,001–$50,000". An invoice for $10,000.50 has no approver. Should band 2 read "$2,500–$10,000.99", or should band 3 start at $10,000.01? |
-| 2 | Denial requires an invoice more than 180 days after **shipment**, but shipment date isn't in the required-fields list. Do we take it from the receiving report, or add it as a required field? |
-| 3 | Variance rules cover invoices priced *above* the PO. What happens when a vendor bills 10% *under* the PO — approve, or flag it? |
-| 4 | Fraud rule FRD-03 says "multiple invoices just below approval limits" without defining "multiple", "just below", or the time window. I've proposed 3 invoices, within 10%, over 30 days. |
-| 5 | Auto-approval covers invoices under $1,000, which also fall in the Purchasing Supervisor band. Does auto-approval skip the supervisor entirely, or notify them after the fact? |
-| 6 | Budget availability requires a budget balance per department. Where does that data come from? |
-| 7 | Foreign currency invoices go to manual review, but the policy also sets Net 45 for international suppliers. Are international vendors always foreign currency, or can they bill in USD? |
+Where the policy was silent or ambiguous, the resolution is recorded in [Design Decisions](design-decisions.md).

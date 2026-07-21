@@ -325,11 +325,13 @@ There is deliberately no hard delete anywhere in the system. The audit trail is 
 
 Reading a row left to right: a problem, the goal that answers it, the use cases that deliver it, the rules that encode it, and the tests that will prove it. Test IDs are reserved; they are written in the testing stage.
 
-## Open questions
+## Decisions reflected here
 
-| # | Issue |
+| Decision | Effect |
 |---|---|
-| 1 | If an approver takes no action, how long before the invoice escalates to the next level? The policy sets a 3-day target but no consequence. |
-| 2 | Can an approver delegate while on leave, and does the delegate inherit their authority limit? |
-| 3 | UC-10 requires written CFO approval — is an uploaded signed document sufficient, or does the CFO need their own login? |
-| 4 | Should UC-12 be visible to all AP staff, or only to the submitter? |
+| D-08 | UC-06: reminder at 3 business days, escalation to the next band at 5 |
+| D-09 | UC-06: delegation is explicit and dated; the delegate acts under the delegator's limit |
+| D-10 | UC-10: the CFO authenticates and performs the override; the justification is an attachment |
+| D-11 | UC-12: all AP staff may view any invoice; fraud detail is restricted to AP Manager, Finance Director, Controller, and CFO |
+
+Full reasoning in [Design Decisions](design-decisions.md).

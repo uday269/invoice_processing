@@ -6,12 +6,12 @@ The rules decide what data we need. Every table here exists because some rule ca
 
 | Entity | Why it exists | Who owns it |
 |---|---|---|
-| `vendor` | Approved vendor list, banking, terms | Reference data |
+| `vendor` | Approved vendor list, banking, terms, contact email, international flag | Reference data |
 | `vendor_bank_change` | Detect recent banking changes (FRD-01) | Written by us |
 | `contract` | Contract validity and expiry (VEN-03) | Reference data |
 | `contract_price` | Contracted unit prices for variance checks (VAR-01–03) | Reference data |
 | `department` | Owns budgets and approvers | Reference data |
-| `budget` | Budget availability (BUD-01) | Reference data |
+| `budget` | Budget availability per department per fiscal year (BUD-01, D-03) | Reference data |
 | `app_user` | Approvers and AP staff, with roles | Reference data |
 | `purchase_order` / `purchase_order_line` | One leg of the three-way match (MAT-01, MAT-02) | Reference data |
 | `receiving_report` / `receiving_report_line` | Second leg of the match (MAT-03–05, MAT-07) | Reference data |
@@ -63,7 +63,6 @@ The three-way match is the triangle in the middle: an invoice points at a PO, an
 | `purchase_order_id` | integer | FK, nullable — a missing PO is a denial, not a load failure |
 | `invoice_number` | text | Unique with `vendor_id` (DUP-01) |
 | `invoice_date` | date | |
-| `shipment_date` | date | Needed for VAL-05; see open questions |
 | `currency` | text | Non-USD routes to manual review (VAL-04) |
 | `subtotal`, `freight`, `tax`, `total` | decimal | VAL-02 checks these add up |
 | `payment_terms` | text | As printed on the invoice |
@@ -163,11 +162,14 @@ This one table answers "where is invoice 4471 and who touched it", satisfies the
 
 **Reference tables are seeded, not managed.** No screens to create vendors, POs, or receiving reports. They arrive as data.
 
-## Open questions
+## Decisions reflected here
 
-| # | Issue |
+| Decision | Effect on the model |
 |---|---|
-| 1 | `shipment_date` is on the invoice table, but the policy's required-fields list doesn't include it. Does it come from the receiving report instead? (Same gap as question 2 in the rules.) |
-| 2 | Should `budget` be per department per month, per quarter, or per fiscal year? Affects whether BUD-01 checks a running balance or a period total. |
-| 3 | Can one receiving report cover multiple POs? The model currently assumes one PO per report. |
-| 4 | Do we need vendor contacts, or is the vendor record enough for returning an invoice? |
+| D-02 | `shipment_date` removed from `invoice`; the 180-day clock runs from `receiving_report.received_date` |
+| D-03 | `budget` holds department, fiscal year, amount budgeted, amount committed |
+| D-07 | `vendor.is_international` and `invoice.currency` are separate columns |
+| D-16 | One purchase order per receiving report |
+| D-17 | `vendor.email` added for return notices |
+
+Full reasoning in [Design Decisions](design-decisions.md).
