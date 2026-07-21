@@ -169,3 +169,15 @@ These are starting values, stored as rule parameters and tuned against the label
 **Decision.** The vendor table carries an email address. UC-11 needs a destination for the return notice.
 
 **Why.** Returning an invoice to a vendor with no way to reach them is not a completed use case.
+
+---
+
+## D-18 — Money is stored as integer cents
+
+**Problem.** SQLite has no exact decimal type. A column declared `NUMERIC(12,2)` is held as floating point, where `0.1 + 0.2` does not equal `0.3`.
+
+**Decision.** Every monetary column stores an integer number of cents: `total_cents`, not `total`. Conversion happens once, at the interface layer.
+
+**Why.** The approval bands set by D-01 turn on the difference between $10,000.00 and $10,000.01. A one-cent floating-point error routes an invoice to the wrong approver, and the same class of error accumulates silently across variance and budget arithmetic. Integers are exact. The cost is a divide-by-100 at the edges; the alternative is a financial system that is occasionally wrong in ways nobody notices.
+
+This holds if the database later moves to PostgreSQL. Storing money as integers is correct regardless of whether the engine offers a decimal type.

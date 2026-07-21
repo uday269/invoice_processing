@@ -20,6 +20,7 @@ The rules decide what data we need. Every table here exists because some rule ca
 | `rule` | The rules catalog, stored as data | Reference data |
 | `rule_evaluation` | Which rules fired on which invoice | Written by us |
 | `invoice_status_history` | Append-only record of every state change and decision | Written by us |
+| `delegation` | Dated transfer of approval authority (D-09) | Written by us |
 
 **Reference data** comes from existing systems. We read it, seed it, and never write to it. That's what keeps PO and receiving management out of scope while still letting the three-way match run.
 
@@ -64,7 +65,7 @@ The three-way match is the triangle in the middle: an invoice points at a PO, an
 | `invoice_number` | text | Unique with `vendor_id` (DUP-01) |
 | `invoice_date` | date | |
 | `currency` | text | Non-USD routes to manual review (VAL-04) |
-| `subtotal`, `freight`, `tax`, `total` | decimal | VAL-02 checks these add up |
+| `subtotal_cents`, `freight_cents`, `tax_cents`, `total_cents` | integer | Cents, not decimal (D-18); VAL-02 checks these add up |
 | `payment_terms` | text | As printed on the invoice |
 | `discount_terms` | text | Parsed from the notes (PAY-03) |
 | `discount_deadline` | date | Derived; drives the discount goal |
@@ -85,9 +86,9 @@ The three-way match is the triangle in the middle: an invoice points at a PO, an
 | `description` | text | |
 | `sku` | text | Nullable |
 | `quantity` | decimal | Compared to receiving (MAT-05) |
-| `unit_price` | decimal | Compared to contract price (VAR-01–03) |
-| `line_total` | decimal | |
-| `line_tax` | decimal | |
+| `unit_price_cents` | integer | Cents (D-18); compared to contract price (VAR-01–03) |
+| `line_total_cents` | integer | Cents (D-18) |
+| `line_tax_cents` | integer | Cents (D-18) |
 
 ### extracted_field
 
@@ -99,7 +100,7 @@ Every value we read, with a confidence score. This is what separates "the system
 | `invoice_id` | integer | FK |
 | `field_name` | text | e.g. `total`, `line[2].unit_price` |
 | `value_raw` | text | Exactly as read |
-| `confidence` | decimal | 0.00–1.00 |
+| `confidence` | real | 0.00–1.00 |
 | `source` | text | `pdf_text`, `ocr`, or `llm` |
 | `reviewed_by` | integer | FK to `app_user`, set if a human corrected it |
 | `corrected_value` | text | Nullable |
@@ -171,5 +172,6 @@ This one table answers "where is invoice 4471 and who touched it", satisfies the
 | D-07 | `vendor.is_international` and `invoice.currency` are separate columns |
 | D-16 | One purchase order per receiving report |
 | D-17 | `vendor.email` added for return notices |
+| D-18 | All monetary columns are integers holding cents |
 
 Full reasoning in [Design Decisions](design-decisions.md).

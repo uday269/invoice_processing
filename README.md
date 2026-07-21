@@ -19,9 +19,11 @@ flowchart LR
 - [Business Rules](docs/markdown/business-rules.md) — the approval policy translated into testable rules
 - [Context and Data Flow](docs/markdown/data-flow.md) — system boundary, processes, and data stores
 - [Data Model](docs/markdown/data-model.md) — entities, relationships, and key tables
+- [System Design](docs/markdown/system-design.md) — architecture, API, error handling, security, and roles
 - [Workflow Design](docs/markdown/workflow-design.md) — the processing pipeline, extraction, confidence, and states
 - [Use Cases](docs/markdown/use-cases.md) — actors, use cases, and the traceability matrix
 - [Design Decisions](docs/markdown/design-decisions.md) — where the policy was silent or ambiguous, and what we chose
+- [System Design](docs/markdown/system-design.md) — architecture, API, error handling, security, and roles
 - [Workflow Design](docs/markdown/workflow-design.md) — how an invoice is processed, and where AI is used
 
 ## Structure

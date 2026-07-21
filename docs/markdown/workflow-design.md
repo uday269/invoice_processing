@@ -42,7 +42,7 @@ Either way the raw text goes to the model with a strict output schema. The model
 
 | Group | Fields |
 |---|---|
-| Header | vendor name, vendor ID, invoice number, invoice date, shipment date, PO number, currency |
+| Header | vendor name, vendor ID, invoice number, invoice date, PO number, currency |
 | Money | subtotal, freight, tax, total |
 | Lines | description, SKU, quantity, unit price, line total, line tax |
 | Notes | payment terms, discount offer and deadline, delivery conditions, anything unusual |
