@@ -15,6 +15,7 @@ flowchart LR
 ## Documentation
 
 - [Project Overview](docs/markdown/project-overview.md) — the problem, goals, scope, and stakeholders
+- [Requirements](docs/markdown/requirements.md) — business, functional, and non-functional requirements with acceptance criteria
 - [Business Rules](docs/markdown/business-rules.md) — the approval policy translated into testable rules
 - [Data Model](docs/markdown/data-model.md) — entities, relationships, and key tables
 - [Workflow Design](docs/markdown/workflow-design.md) — the processing pipeline, extraction, confidence, and states
