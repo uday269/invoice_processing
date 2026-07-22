@@ -21,6 +21,7 @@ flowchart LR
 - [Business Rules](docs/markdown/business-rules.md) — the approval policy translated into testable rules
 - [Use Cases](docs/markdown/use-cases.md) — actors, use cases, and the traceability matrix
 - [Context and Data Flow](docs/markdown/data-flow.md) — system boundary, processes, and data stores
+- [Activity and Sequence Diagrams](docs/markdown/process-diagrams.md) — behaviour by swimlane and by component
 
 **Design**
 
