@@ -1,5 +1,7 @@
 # Context and Data Flow
 
+*Wasatch Outdoor Supply Co. — invoice processing workflow*
+
 Two views of the same system. The context diagram shows what the system exchanges with the outside world. The data flow diagram opens it up and shows the processes and stores inside.
 
 ## Context diagram

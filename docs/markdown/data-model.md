@@ -1,5 +1,7 @@
 # Data Model
 
+*Wasatch Outdoor Supply Co. — invoice processing workflow*
+
 The rules decide what data we need. Every table here exists because some rule can't run without it.
 
 ## Entities
@@ -85,7 +87,7 @@ The three-way match is the triangle in the middle: an invoice points at a PO, an
 | `line_number` | integer | |
 | `description` | text | |
 | `sku` | text | Nullable |
-| `quantity` | decimal | Compared to receiving (MAT-05) |
+| `quantity` | real | Compared to receiving (MAT-05) |
 | `unit_price_cents` | integer | Cents (D-18); compared to contract price (VAR-01–03) |
 | `line_total_cents` | integer | Cents (D-18) |
 | `line_tax_cents` | integer | Cents (D-18) |

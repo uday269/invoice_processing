@@ -1,5 +1,7 @@
 # Design Decisions
 
+*Wasatch Outdoor Supply Co. — invoice processing workflow*
+
 Where the approval policy was silent, ambiguous, or self-contradictory, a decision was made and recorded here with its reasoning. This is the reference when the code and the policy appear to disagree.
 
 Each decision names the problem, the choice, and why the alternative was rejected.
@@ -52,7 +54,7 @@ Each decision names the problem, the choice, and why the alternative was rejecte
 
 **Decision.** An invoice more than 5% below the PO total goes to **Manual Review**, not automatic approval and not denial. New rule VAR-07.
 
-**Why.** Under-billing costs WOSC nothing directly, so denial is disproportionate. But it almost always signals something real — a partial shipment, a missed line, or a pricing error that will produce a second invoice later. Approving it silently loses that signal. Auto-approving under-billed invoices was rejected as the option that looks favourable in the short term and creates reconciliation problems later.
+**Why.** Under-billing costs the company nothing directly, so denial is disproportionate. But it almost always signals something real — a partial shipment, a missed line, or a pricing error that will produce a second invoice later. Approving it silently loses that signal. Auto-approving under-billed invoices was rejected as the option that looks favourable in the short term and creates reconciliation problems later.
 
 ---
 

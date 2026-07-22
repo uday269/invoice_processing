@@ -1,5 +1,7 @@
 # Activity and Sequence Diagrams
 
+*Wasatch Outdoor Supply Co. — invoice processing workflow*
+
 Two views of behaviour. Activity diagrams show what happens and who does it; sequence diagrams show which components talk to each other, in what order.
 
 ## Activity — invoice lifecycle

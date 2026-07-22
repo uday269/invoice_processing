@@ -1,5 +1,7 @@
 # Database Schema
 
+*Wasatch Outdoor Supply Co. — invoice processing workflow*
+
 The physical design: 18 tables, their columns, constraints, and indexes.
 
 ## Conventions

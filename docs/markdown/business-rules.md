@@ -1,5 +1,7 @@
 # Business Rules
 
+*Wasatch Outdoor Supply Co. — invoice processing workflow*
+
 Every rule here comes from the Invoice Processing and Approval Policy (FIN-INV-001). Each one is written so it can be tested — a rule you can't write a test for isn't finished.
 
 Rules carry IDs because code and tests need to reference them. When the system flags an invoice it names the rule, and when a rule changes we can find everything that depends on it.

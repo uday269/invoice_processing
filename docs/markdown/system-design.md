@@ -1,5 +1,7 @@
 # System Design
 
+*Wasatch Outdoor Supply Co. — invoice processing workflow*
+
 How the software is put together: layers, components, the API, error handling, and who is allowed to do what.
 
 ## Architecture

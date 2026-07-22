@@ -1,5 +1,7 @@
 # Workflow Design
 
+*Wasatch Outdoor Supply Co. — invoice processing workflow*
+
 How an invoice actually moves through the system, and where the AI sits.
 
 ## The core rule

@@ -1,5 +1,7 @@
 # Invoice Processing Workflow
 
+*Wasatch Outdoor Supply Co. — Accounts Payable*
+
 ## The company
 
 Wasatch Outdoor Supply Co. is a wholesale distributor of camping, climbing, and winter sports equipment. Around 200 employees, 120 active vendors, and a three-person Accounts Payable team handling about 400 vendor invoices a month.

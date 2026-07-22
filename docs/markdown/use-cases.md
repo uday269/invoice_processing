@@ -1,5 +1,7 @@
 # Use Cases
 
+*Wasatch Outdoor Supply Co. — invoice processing workflow*
+
 Who uses the system and what they do with it. Each use case follows a standard template: objective, actors, conditions, failure outcomes, and a step-by-step flow showing what the actor does and how the system responds.
 
 ## Actors
