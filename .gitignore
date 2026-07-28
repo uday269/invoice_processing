@@ -1,7 +1,22 @@
-.DS_Store
+ # Python
 __pycache__/
-venv/
+*.py[cod]
 .venv/
+venv/
+env/
+
+# Secrets and local config
 .env
+
+# Database and generated data
 *.db
 *.sqlite3
+data/inbox/*
+data/archive/*
+data/rejected/*
+!data/**/.gitkeep
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
