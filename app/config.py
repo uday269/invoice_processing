@@ -34,8 +34,10 @@ class Settings:
     rejected_dir: Path = field(default_factory=lambda: Path(os.getenv("REJECTED_DIR", str(BASE_DIR / "data" / "rejected"))))
 
     # One model call per invoice, at extraction time. Key comes from the env.
+    # One model call per invoice, at extraction time. Key comes from the env.
+    llm_provider: str = os.getenv("LLM_PROVIDER", "stub")  # stub | openai | ...
     llm_model: str = os.getenv("LLM_MODEL", "")
     anthropic_api_key: str = os.getenv("ANTHROPIC_API_KEY", "")
-
-
+    openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
+    
 settings = Settings()
