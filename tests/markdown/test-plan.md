@@ -33,7 +33,7 @@ One target outranks all others. **No invoice is ever auto-approved in violation 
 
 ## Test data
 
-All test data is the synthetic dataset in [Sample Data](sample-data.md): ten vendors, twelve purchase orders with matching receiving reports, three departments with budgets, thirteen users across the approval bands, one seeded banking change, and the eighteen invoice and intake scenarios. No real vendor, employee, or financial data appears anywhere.
+All test data is the synthetic dataset in [Sample Data](sample-data.md): ten vendors, fifteen purchase orders with matching receiving reports, three departments with budgets, twelve users across the approval bands, one seeded banking change, and the eighteen invoice and intake scenarios. No real vendor, employee, or financial data appears anywhere.
 
 ## Entry criteria
 

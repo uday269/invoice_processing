@@ -28,7 +28,6 @@ The approval bands (APR-01–05) are defined by role. Named employees hold those
 | David Ashby | dashby | Finance Director | $100,000.00 | Finance |
 | Grace Lindberg | glindberg | CFO | unlimited | Executive |
 | Dana Whitcomb | dwhitcomb | Controller | — | Finance |
-| Renee Cho | rcho | Administrator | — | IT |
 
 The CFO holds the sole override authority (EXC-01). The Controller has read access to everything plus the aging report, but does not sit in an approval band. Passwords are seeded as bcrypt hashes of a shared development value documented only in `.env.example` — never a real credential.
 
@@ -91,7 +90,7 @@ Each PO has a matching receiving report unless a scenario needs otherwise. Summa
 |---|---|---|---|---|---|
 | PO-8801 | V-1001 Alpine Peak | Merchandising | $780.00 | RR-8801 | Full |
 | PO-8802 | V-1001 Alpine Peak | Merchandising | $18,450.00 | RR-8802 | Full |
-| PO-8803 | V-1003 Mountain Trail | Merchandising | $8,250.00 | RR-8803 | Partial |
+| PO-8803 | V-1003 Mountain Trail | Merchandising | $8,250.00 | RR-8803 | Full |
 | PO-8804 | V-1004 Cascade Rope | Merchandising | $1,850.00 | RR-8804 | Full |
 | PO-8805 | V-1005 Glacier Gear | Merchandising | $72,000.00 | RR-8805 | Full |
 | PO-8806 | V-1006 Nordic Ski | Merchandising | $128,000.00 | RR-8806 | Full |
