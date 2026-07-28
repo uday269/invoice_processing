@@ -59,9 +59,11 @@ def _parse(raw: str) -> list[ExtractedFieldResult]:
             source_text=str(field.get("source_text", "")),
         ))
 
-    for line in data.get("lines", []):
-        number = line.get("line_number", "")
-        prefix = f"line[{number}]"
+    for position, line in enumerate(data.get("lines", []), start=1):
+        number = line.get("line_number")
+        if not (isinstance(number, int) or (isinstance(number, str) and number.strip().isdigit())):
+            number = position  # model omitted or garbled it; keep the row
+        prefix = f"line[{int(number)}]"
         confidence = _clamp(line.get("confidence"))
         source = str(line.get("source_text", ""))
         for key in _LINE_FIELDS:
