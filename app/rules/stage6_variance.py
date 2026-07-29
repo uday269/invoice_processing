@@ -73,7 +73,7 @@ def var_04_over_po(ctx: RuleContext) -> RuleResult:
 def var_05_freight(ctx: RuleContext) -> RuleResult:
     cap = ctx.contract_price(FREIGHT_CAP_SKU)
     freight = ctx.invoice.freight_cents
-    if cap is None or freight is None:
+    if cap is None or cap <= 0 or freight is None:
         return not_applicable("VAR-05", "No agreed freight cap")
     if freight > cap:
         over = (freight - cap) / cap * 100
