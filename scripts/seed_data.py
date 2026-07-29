@@ -59,7 +59,8 @@ CONTRACTS = [
     ("C-1001", "V-1001", "2025-01-01", "2026-12-31",
      [("TNT-4P", "4-Person Backpacking Tent", 12300)]),
     ("C-1003", "V-1003", "2025-01-01", "2026-12-31",
-     [("SNW-25", '25" Snowshoe Pair', 8900)]),
+     [("SNW-25", '25" Snowshoe Pair', 8900),
+      ("__FREIGHT_CAP__", "Agreed freight cap", 15000)]),  # $150 freight cap (VAR-05)
     ("C-1004", "V-1004", "2025-01-01", "2026-12-31",
      [("ROP-60", "60 m Dynamic Climbing Rope", 14500)]),
     ("C-1005", "V-1005", "2025-01-01", "2026-12-31",
