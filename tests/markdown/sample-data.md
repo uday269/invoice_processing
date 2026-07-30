@@ -139,8 +139,20 @@ Sixteen invoices, each engineered to reach one terminal outcome by triggering on
 | 12 | INV-2612 | Basecamp Textiles | $6,400.00 | **Escalated** | FRD-01 (banking change < 30 days) | TC-61–64 |
 | 13 | INV-2613 | Redrock Fixtures | $9,400.00 | **Escalated** | FRD-03 (structuring pattern, see below) | TC-65–68 |
 | 14 | INV-2614 | Timberline Packs | $2,100.00 | **Needs Review** | one field below 0.90 (scanned PDF) | TC-09–14 |
-| 15 | INV-2615 | Cascade Rope | $3,300.00 | **Returned to Vendor** | VAL-01 (missing PO number) | TC-29–32 |
+| 15 | INV-2615 | Cascade Rope | $3,300.00 | **Returned to Vendor** | MAT-01 (no PO; vendor under contract, returned for the PO reference) | TC-29–32 |
 | 16 | INV-2616 | Wasatch Freight | $9,500.00 | **Pending Budget Approval** | BUD-01 (Operations budget exhausted) | TC-37–40 |
+
+Every scenario's designed outcome in the table above has been verified against the engine's actual output by the automated suite (`tests/`); the two agree.
+
+### Rules that cannot fire on stored data (by design)
+
+Three rules are intentional no-ops given the current schema. They are verified as such rather than left as apparent gaps:
+
+| Rule | Why it cannot fire |
+|---|---|
+| DUP-01 (exact duplicate) | The unique constraint on vendor plus invoice number prevents a second matching row, and intake rejects a resubmission before it becomes a record. The constraint and intake are the real enforcement; the rule remains as defence-in-depth. |
+| FRD-02 (address mismatch) | The remit-to address is not captured during extraction, so there is nothing to compare. |
+| MAT-06 (multiple purchase orders) | The data model links one purchase order per invoice (D-16), so the condition cannot arise. |
 
 ### Notes on the engineered scenarios
 
