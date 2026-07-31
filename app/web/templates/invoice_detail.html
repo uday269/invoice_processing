@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}{{ invoice.invoice_number }}{% endblock %}
+{% block content %}
+<p style="font-size:13px"><a href="/invoices">← All invoices</a></p>
+<h1 style="margin-bottom:4px">{{ invoice.invoice_number }}</h1>
+<p style="margin-top:0; color:#555">
+  {{ vendor.name if vendor else "Vendor unresolved" }} ·
+  <strong>{{ status_label }}</strong>
+</p>
+
+{% if flash %}<p style="background:#e7f0e9; color:#1f5130; padding:10px 12px; border-radius:4px">{{ flash }}</p>{% endif %}
+{% if flash_error %}<p class="error">{{ flash_error }}</p>{% endif %}
+
+{% if actions %}
+<div style="background:#fff; border:1px solid #c0c0c0; border-radius:6px; padding:14px; margin:12px 0">
+  <strong style="font-size:14px">Actions</strong>
+  <div style="display:flex; gap:20px; flex-wrap:wrap; margin-top:10px">
+
+    {% if 'approve' in actions %}
+    <form method="post" action="/invoices/{{ invoice.id }}/action">
+      <input type="hidden" name="action" value="approve">
+      <button class="btn" style="background:#1f7a3d">Approve</button>
+    </form>
+    {% endif %}
+
+    {% if 'reject' in actions %}
+    <form method="post" action="/invoices/{{ invoice.id }}/action" style="display:flex; gap:6px; align-items:center">
+      <input type="hidden" name="action" value="reject">
+      <input name="reason" placeholder="Reason (required)" required>
+      <button class="btn" style="background:#b3261e">Reject</button>
+    </form>
+    {% endif %}
+
+    {% if 'return' in actions %}
+    <form method="post" action="/invoices/{{ invoice.id }}/action" style="display:flex; gap:6px; align-items:center">
+      <input type="hidden" name="action" value="return">
+      <input name="reason" placeholder="Reason (required)" required>
+      <button class="btn" style="background:#8a5a00">Return to Vendor</button>
+    </form>
+    {% endif %}
+
+    {% if 'reevaluate' in actions %}
+    <form method="post" action="/invoices/{{ invoice.id }}/action">
+      <input type="hidden" name="action" value="reevaluate">
+      <button class="btn">Send for Re-evaluation</button>
+    </form>
+    {% endif %}
+
+    {% if 'void' in actions %}
+    <form method="post" action="/invoices/{{ invoice.id }}/action" style="display:flex; gap:6px; align-items:center">
+      <input type="hidden" name="action" value="void">
+      <input name="reason" placeholder="Reason (required)" required>
+      <button class="btn" style="background:#555">Void</button>
+    </form>
+    {% endif %}
+
+    {% if 'override' in actions %}
+    <form method="post" action="/invoices/{{ invoice.id }}/action" style="display:flex; gap:6px; align-items:center">
+      <input name="reason" placeholder="Reason (required)" required>
+      <button class="btn" style="background:#1f7a3d" name="action" value="override_approved">Override → Approve</button>
+      <button class="btn" style="background:#b3261e" name="action" value="override_denied">Override → Deny</button>
+    </form>
+    {% endif %}
+
+  </div>
+</div>
+{% endif %}
+
+<h2 style="color:#2e5496; font-size:16px">Summary</h2>
+<table style="max-width:560px">
+  <tr><th style="width:200px">Invoice date</th><td>{{ invoice.invoice_date or "—" }}</td></tr>
+  <tr><th>Currency</th><td>{{ invoice.currency or "USD" }}</td></tr>
+  <tr><th>Subtotal</th><td>{{ money(invoice.subtotal_cents) }}</td></tr>
+  <tr><th>Freight</th><td>{{ money(invoice.freight_cents) }}</td></tr>
+  <tr><th>Tax</th><td>{{ money(invoice.tax_cents) }}</td></tr>
+  <tr><th>Total</th><td><strong>{{ money(invoice.total_cents) }}</strong></td></tr>
+  <tr><th>Payment terms</th><td>{{ invoice.payment_terms or "—" }}</td></tr>
+  <tr><th>Received</th><td>{{ invoice.received_at }}</td></tr>
+</table>
+
+{% if lines %}
+<h2 style="color:#2e5496; font-size:16px">Line items</h2>
+<table>
+  <thead><tr><th>#</th><th>SKU</th><th>Description</th>
+    <th style="text-align:right">Qty</th><th style="text-align:right">Unit</th>
+    <th style="text-align:right">Line total</th></tr></thead>
+  <tbody>
+    {% for l in lines %}
+    <tr><td>{{ l.line_number }}</td><td>{{ l.sku or "—" }}</td><td>{{ l.description or "—" }}</td>
+      <td style="text-align:right">{{ l.quantity if l.quantity is not none else "—" }}</td>
+      <td style="text-align:right">{{ money(l.unit_price_cents) }}</td>
+      <td style="text-align:right">{{ money(l.line_total_cents) }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+<h2 style="color:#2e5496; font-size:16px">Rule results</h2>
+<table>
+  <thead><tr><th style="width:90px">Rule</th><th style="width:110px">Result</th><th>Detail</th></tr></thead>
+  <tbody>
+    {% for r in rules %}
+    <tr>
+      <td>{{ r.rule_code }}</td>
+      <td>{% if r.result == 'fail' %}<span style="color:#b3261e">✗ fail</span>
+          {% elif r.result == 'pass' %}<span style="color:#1f5130">✓ pass</span>
+          {% else %}<span style="color:#888">– n/a</span>{% endif %}</td>
+      <td>{{ r.detail or "" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2 style="color:#2e5496; font-size:16px">History</h2>
+<table>
+  <thead><tr><th>When</th><th>From → To</th><th>By</th><th>Reason</th></tr></thead>
+  <tbody>
+    {% for h in history %}
+    <tr>
+      <td style="white-space:nowrap">{{ h.occurred_at }}</td>
+      <td>{{ h.from_status or "—" }} → <strong>{{ h.to_status }}</strong></td>
+      <td>{% if h.actor_id %}{{ actors.get(h.actor_id, "user #" ~ h.actor_id) }}
+          {% elif h.rule_code %}{{ h.rule_code }}{% else %}system{% endif %}</td>
+      <td>{{ h.reason or "" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
