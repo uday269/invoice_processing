@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Review invoice{% endblock %}
+{% block content %}
+<a href="/invoices/{{ invoice.id }}" style="display:inline-flex; align-items:center; gap:6px; font-size:13px;
+   color:var(--ink-2); background:var(--panel); border:1px solid var(--line-2);
+   padding:6px 12px; border-radius:6px; margin-bottom:14px">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+  Back to invoice</a>
+<h1>Review &amp; correct</h1>
+<p class="muted" style="margin-top:2px; font-size:14px">Read the invoice on the left and confirm or fix each field on the right, then submit — it'll be re-checked against the rules.</p>
+
+<div style="display:flex; gap:22px; align-items:flex-start; margin-top:16px; flex-wrap:wrap">
+
+  <div style="flex:1 1 460px; min-width:330px">
+    <object data="/invoices/{{ invoice.id }}/file" type="application/pdf"
+            style="width:100%; height:820px; border:1px solid var(--line); border-radius:var(--radius); background:#fff">
+      <p style="padding:12px">Can't display the PDF here.
+        <a href="/invoices/{{ invoice.id }}/file" target="_blank">Open it in a new tab</a>.</p>
+    </object>
+  </div>
+
+  <form method="post" action="/invoices/{{ invoice.id }}/review"
+        class="card" style="flex:1 1 340px; min-width:300px">
+    {% for name, label in specs %}
+    {% set ef = fields.get(name) %}
+    <div style="margin-bottom:14px">
+      <label style="font-weight:600; font-size:13.5px">{{ label }}</label><br>
+      <input name="{{ name }}" value="{{ prefill[name] }}"
+        style="width:100%; margin-top:5px; {% if ef and ef.confidence < 0.90 %}border-color:var(--warn-line); background:var(--warn-bg){% endif %}">
+      {% if ef and ef.confidence < 0.90 %}
+      <small style="color:var(--warn-ink)">Please check this field.</small>
+      {% endif %}
+    </div>
+    {% endfor %}
+    <button class="btn" type="submit" style="width:100%; margin-top:4px">Save corrections and re-evaluate</button>
+  </form>
+
+</div>
+{% endblock %}

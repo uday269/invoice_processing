@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Upload invoice{% endblock %}
+{% block content %}
+<h1>Upload an invoice</h1>
+<p class="muted" style="margin-top:2px; font-size:14px">Drop in a PDF — it's read with AI, checked against the rules, and filed where it needs to go.</p>
+
+{% if error %}<p class="error" style="margin-top:14px; max-width:520px">{{ error }}</p>{% endif %}
+
+<form method="post" action="/upload" enctype="multipart/form-data"
+      class="card" style="max-width:520px; margin-top:16px">
+  <label style="font-weight:600">Invoice file
+    <span class="muted" style="font-weight:400"> · PDF, up to 20 MB</span></label>
+  <input type="file" name="file" accept="application/pdf" required
+         style="width:100%; margin-top:10px; padding:20px; border:1.5px dashed var(--line-2);
+                background:var(--panel-2); cursor:pointer">
+  <button class="btn" type="submit" style="margin-top:16px">Upload and process</button>
+</form>
+{% endblock %}

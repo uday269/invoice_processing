@@ -2,16 +2,18 @@
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
 <h1>{{ title }}</h1>
-<p style="color:#555; margin-top:-8px">{{ blurb }}</p>
+<p class="muted" style="margin-top:2px; font-size:14px">{{ blurb }}</p>
 
 {% if not any_rows %}
-<p>Nothing here right now.</p>
+<div class="card" style="margin-top:18px; text-align:center; color:var(--ink-2)">Nothing here right now.</div>
 {% endif %}
 
 {% for g in groups %}
 {% if g.rows %}
-<h2 style="color:#2e5496; font-size:16px; margin-top:22px">{{ g.label }}
-  <span style="color:#888; font-weight:normal">({{ g.rows|length }})</span></h2>
+<div style="display:flex; align-items:center; gap:10px; margin:26px 0 12px">
+  <span class="pill st-{{ g.rows[0].status }}">{{ g.label }}</span>
+  <span class="muted" style="font-size:13px">{{ g.rows|length }} invoice{{ '' if g.rows|length == 1 else 's' }}</span>
+</div>
 <table>
   <thead><tr><th>Invoice</th><th>Vendor</th><th style="text-align:right">Total</th></tr></thead>
   <tbody>
@@ -19,7 +21,7 @@
     <tr>
       <td><a href="/invoices/{{ r.id }}">{{ r.number }}</a></td>
       <td>{{ r.vendor }}</td>
-      <td style="text-align:right">{{ money(r.total) }}</td>
+      <td style="text-align:right" class="num">{{ money(r.total) }}</td>
     </tr>
     {% endfor %}
   </tbody>

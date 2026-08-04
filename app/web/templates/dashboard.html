@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Good to see you, {{ user.full_name.split(' ')[0] }}</h1>
+<p class="muted" style="margin-top:2px; font-size:14px">Here's what's moving through accounts payable right now.</p>
+
+<div style="display:flex; gap:16px; margin:22px 0 8px; flex-wrap:wrap">
+  <div class="card" style="flex:1; min-width:200px">
+    <div class="muted" style="font-size:12px; text-transform:uppercase; letter-spacing:.05em">Awaiting a decision</div>
+    <div class="num" style="font-size:30px; font-weight:600; color:#fff; margin-top:6px">{{ money(awaiting_cents) }}</div>
+  </div>
+  <div class="card" style="flex:1; min-width:200px">
+    <div class="muted" style="font-size:12px; text-transform:uppercase; letter-spacing:.05em">Invoices in system</div>
+    <div class="num" style="font-size:30px; font-weight:600; color:#fff; margin-top:6px">{{ total_invoices }}</div>
+  </div>
+</div>
+
+<h2>What needs attention</h2>
+<div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px">
+  {% for c in cards %}
+  <a href="{{ c.href }}" class="card" style="display:block; text-decoration:none; transition:border-color .12s"
+     onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--line)'">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start">
+      <span class="pill st-{{ c.status }}" style="margin-bottom:10px">{{ c.label }}</span>
+      <span class="num" style="font-size:26px; font-weight:600; color:{% if c.count %}#fff{% else %}var(--muted){% endif %}">{{ c.count }}</span>
+    </div>
+    <div class="muted" style="font-size:12.5px">{{ c.sub }}</div>
+  </a>
+  {% endfor %}
+</div>
+
+<h2>Recent activity</h2>
+<table>
+  <thead><tr><th>Invoice</th><th>Vendor</th><th style="text-align:right">Total</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for r in recent %}
+    <tr>
+      <td><a href="/invoices/{{ r.id }}">{{ r.number or '(pending review)' }}</a></td>
+      <td>{{ r.vendor }}</td>
+      <td style="text-align:right" class="num">{{ money(r.total) }}</td>
+      <td><span class="pill st-{{ r.status }}">{{ r.status_label }}</span></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

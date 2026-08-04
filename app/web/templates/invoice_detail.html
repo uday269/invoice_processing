@@ -1,25 +1,41 @@
 {% extends "base.html" %}
-{% block title %}{{ invoice.invoice_number }}{% endblock %}
+{% block title %}{{ invoice.invoice_number or 'Invoice' }}{% endblock %}
 {% block content %}
-<p style="font-size:13px"><a href="/invoices">← All invoices</a></p>
-<h1 style="margin-bottom:4px">{{ invoice.invoice_number }}</h1>
-<p style="margin-top:0; color:#555">
-  {{ vendor.name if vendor else "Vendor unresolved" }} ·
-  <strong>{{ status_label }}</strong>
-</p>
 
-{% if flash %}<p style="background:#e7f0e9; color:#1f5130; padding:10px 12px; border-radius:4px">{{ flash }}</p>{% endif %}
-{% if flash_error %}<p class="error">{{ flash_error }}</p>{% endif %}
+<div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:18px">
+  <div>
+    <a href="/invoices" style="display:inline-flex; align-items:center; gap:6px; font-size:13px;
+       color:var(--ink-2); background:var(--panel); border:1px solid var(--line-2);
+       padding:6px 12px; border-radius:6px; margin-bottom:12px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      All invoices</a>
+    <h1>{{ invoice.invoice_number if invoice.invoice_number and invoice.invoice_number != '(unreadable)' else 'Invoice pending review' }}</h1>
+    <p style="margin:2px 0 0; display:flex; align-items:center; gap:10px; color:var(--ink-2); font-size:15px">
+      {{ vendor.name if vendor else "Vendor unresolved" }}
+      <span class="pill st-{{ invoice.status }}">{{ status_label }}</span>
+    </p>
+  </div>
+  <a class="btn" href="/invoices/{{ invoice.id }}/file" target="_blank"
+     style="background:transparent; border:1px solid var(--line-2); color:var(--ink); box-shadow:none">
+    View invoice PDF</a>
+</div>
+
+{% if flash %}<p class="flash-ok" style="margin-bottom:14px">{{ flash }}</p>{% endif %}
+{% if flash_error %}<p class="error" style="margin-bottom:14px">{{ flash_error }}</p>{% endif %}
+
+{% if invoice.status == 'needs_review' %}
+<p style="margin:0 0 16px"><a class="btn" href="/invoices/{{ invoice.id }}/review">Review &amp; correct</a></p>
+{% endif %}
 
 {% if actions %}
-<div style="background:#fff; border:1px solid #c0c0c0; border-radius:6px; padding:14px; margin:12px 0">
-  <strong style="font-size:14px">Actions</strong>
-  <div style="display:flex; gap:20px; flex-wrap:wrap; margin-top:10px">
+<div class="card" style="margin-bottom:8px">
+  <strong style="font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted)">Actions</strong>
+  <div style="display:flex; gap:18px; flex-wrap:wrap; margin-top:12px; align-items:center">
 
     {% if 'approve' in actions %}
     <form method="post" action="/invoices/{{ invoice.id }}/action">
       <input type="hidden" name="action" value="approve">
-      <button class="btn" style="background:#1f7a3d">Approve</button>
+      <button class="btn" style="background:#16a34a">Approve</button>
     </form>
     {% endif %}
 
@@ -27,7 +43,7 @@
     <form method="post" action="/invoices/{{ invoice.id }}/action" style="display:flex; gap:6px; align-items:center">
       <input type="hidden" name="action" value="reject">
       <input name="reason" placeholder="Reason (required)" required>
-      <button class="btn" style="background:#b3261e">Reject</button>
+      <button class="btn" style="background:#dc2626">Reject</button>
     </form>
     {% endif %}
 
@@ -35,30 +51,32 @@
     <form method="post" action="/invoices/{{ invoice.id }}/action" style="display:flex; gap:6px; align-items:center">
       <input type="hidden" name="action" value="return">
       <input name="reason" placeholder="Reason (required)" required>
-      <button class="btn" style="background:#8a5a00">Return to Vendor</button>
+      <button class="btn" style="background:#b45309">Return to vendor</button>
     </form>
     {% endif %}
 
     {% if 'reevaluate' in actions %}
     <form method="post" action="/invoices/{{ invoice.id }}/action">
       <input type="hidden" name="action" value="reevaluate">
-      <button class="btn">Send for Re-evaluation</button>
+      <button class="btn">Send for re-evaluation</button>
     </form>
     {% endif %}
 
     {% if 'void' in actions %}
-    <form method="post" action="/invoices/{{ invoice.id }}/action" style="display:flex; gap:6px; align-items:center">
+    <form method="post" action="/invoices/{{ invoice.id }}/action"
+          onsubmit="return confirm('Void this invoice? It stays on record but is marked cancelled.');"
+          style="display:flex; gap:6px; align-items:center">
       <input type="hidden" name="action" value="void">
       <input name="reason" placeholder="Reason (required)" required>
-      <button class="btn" style="background:#555">Void</button>
+      <button class="btn" style="background:#991b1b">Void invoice</button>
     </form>
     {% endif %}
 
     {% if 'override' in actions %}
     <form method="post" action="/invoices/{{ invoice.id }}/action" style="display:flex; gap:6px; align-items:center">
       <input name="reason" placeholder="Reason (required)" required>
-      <button class="btn" style="background:#1f7a3d" name="action" value="override_approved">Override → Approve</button>
-      <button class="btn" style="background:#b3261e" name="action" value="override_denied">Override → Deny</button>
+      <button class="btn" style="background:#16a34a" name="action" value="override_approved">Override → Approve</button>
+      <button class="btn" style="background:#dc2626" name="action" value="override_denied">Override → Deny</button>
     </form>
     {% endif %}
 
@@ -66,20 +84,20 @@
 </div>
 {% endif %}
 
-<h2 style="color:#2e5496; font-size:16px">Summary</h2>
-<table style="max-width:560px">
+<h2>Summary</h2>
+<table style="max-width:580px">
   <tr><th style="width:200px">Invoice date</th><td>{{ invoice.invoice_date or "—" }}</td></tr>
   <tr><th>Currency</th><td>{{ invoice.currency or "USD" }}</td></tr>
-  <tr><th>Subtotal</th><td>{{ money(invoice.subtotal_cents) }}</td></tr>
-  <tr><th>Freight</th><td>{{ money(invoice.freight_cents) }}</td></tr>
-  <tr><th>Tax</th><td>{{ money(invoice.tax_cents) }}</td></tr>
-  <tr><th>Total</th><td><strong>{{ money(invoice.total_cents) }}</strong></td></tr>
+  <tr><th>Subtotal</th><td class="num">{{ money(invoice.subtotal_cents) }}</td></tr>
+  <tr><th>Freight</th><td class="num">{{ money(invoice.freight_cents) }}</td></tr>
+  <tr><th>Tax</th><td class="num">{{ money(invoice.tax_cents) }}</td></tr>
+  <tr><th>Total</th><td class="num" style="color:#fff; font-weight:600">{{ money(invoice.total_cents) }}</td></tr>
   <tr><th>Payment terms</th><td>{{ invoice.payment_terms or "—" }}</td></tr>
   <tr><th>Received</th><td>{{ invoice.received_at }}</td></tr>
 </table>
 
 {% if lines %}
-<h2 style="color:#2e5496; font-size:16px">Line items</h2>
+<h2>Line items</h2>
 <table>
   <thead><tr><th>#</th><th>SKU</th><th>Description</th>
     <th style="text-align:right">Qty</th><th style="text-align:right">Unit</th>
@@ -87,40 +105,40 @@
   <tbody>
     {% for l in lines %}
     <tr><td>{{ l.line_number }}</td><td>{{ l.sku or "—" }}</td><td>{{ l.description or "—" }}</td>
-      <td style="text-align:right">{{ l.quantity if l.quantity is not none else "—" }}</td>
-      <td style="text-align:right">{{ money(l.unit_price_cents) }}</td>
-      <td style="text-align:right">{{ money(l.line_total_cents) }}</td></tr>
+      <td style="text-align:right" class="num">{{ l.quantity if l.quantity is not none else "—" }}</td>
+      <td style="text-align:right" class="num">{{ money(l.unit_price_cents) }}</td>
+      <td style="text-align:right" class="num">{{ money(l.line_total_cents) }}</td></tr>
     {% endfor %}
   </tbody>
 </table>
 {% endif %}
 
-<h2 style="color:#2e5496; font-size:16px">Rule results</h2>
+<h2>Rule results</h2>
 <table>
   <thead><tr><th style="width:90px">Rule</th><th style="width:110px">Result</th><th>Detail</th></tr></thead>
   <tbody>
     {% for r in rules %}
     <tr>
-      <td>{{ r.rule_code }}</td>
-      <td>{% if r.result == 'fail' %}<span style="color:#b3261e">✗ fail</span>
-          {% elif r.result == 'pass' %}<span style="color:#1f5130">✓ pass</span>
-          {% else %}<span style="color:#888">– n/a</span>{% endif %}</td>
+      <td style="color:var(--ink); font-weight:500">{{ r.rule_code }}</td>
+      <td>{% if r.result == 'fail' %}<span style="color:#f87171; font-weight:600">✗ fail</span>
+          {% elif r.result == 'pass' %}<span style="color:#4ade80">✓ pass</span>
+          {% else %}<span class="muted">– n/a</span>{% endif %}</td>
       <td>{{ r.detail or "" }}</td>
     </tr>
     {% endfor %}
   </tbody>
 </table>
 
-<h2 style="color:#2e5496; font-size:16px">History</h2>
+<h2>History</h2>
 <table>
   <thead><tr><th>When</th><th>From → To</th><th>By</th><th>Reason</th></tr></thead>
   <tbody>
     {% for h in history %}
     <tr>
-      <td style="white-space:nowrap">{{ h.occurred_at }}</td>
-      <td>{{ h.from_status or "—" }} → <strong>{{ h.to_status }}</strong></td>
+      <td style="white-space:nowrap" class="num">{{ h.occurred_at }}</td>
+      <td>{{ h.from_status or "—" }} → <span style="color:var(--ink); font-weight:500">{{ h.to_status }}</span></td>
       <td>{% if h.actor_id %}{{ actors.get(h.actor_id, "user #" ~ h.actor_id) }}
-          {% elif h.rule_code %}{{ h.rule_code }}{% else %}system{% endif %}</td>
+          {% elif h.rule_code %}<span class="num">{{ h.rule_code }}</span>{% else %}system{% endif %}</td>
       <td>{{ h.reason or "" }}</td>
     </tr>
     {% endfor %}
