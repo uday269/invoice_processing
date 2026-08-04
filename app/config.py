@@ -39,5 +39,6 @@ class Settings:
     llm_model: str = os.getenv("LLM_MODEL", "")
     anthropic_api_key: str = os.getenv("ANTHROPIC_API_KEY", "")
     openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
+    gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
     
 settings = Settings()

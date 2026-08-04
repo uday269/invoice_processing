@@ -17,12 +17,17 @@ def _make_openai() -> Extractor:
     from app.extraction.providers.openai_provider import OpenAIExtractor
     return OpenAIExtractor()
 
+def _make_gemini() -> Extractor:
+    from app.extraction.providers.gemini_provider import GeminiExtractor
+    return GeminiExtractor()
+
 
 # name (as set in LLM_PROVIDER) -> how to build it.
 # To add Gemini/Claude/etc.: write the adapter, then add one line here.
 _REGISTRY = {
     "stub": StubExtractor,
     "openai": _make_openai,
+    "gemini": _make_gemini,
 }
 
 

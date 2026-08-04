@@ -26,13 +26,11 @@
     <tr>
       <td><a href="/invoices/{{ r.id }}">{{ r.number }}</a></td>
       <td>{{ r.vendor }}</td>
-      <td style="text-align:right">
+      <td style="text-align:right" class="num">
         {% if r.total is not none %}${{ '%.2f'|format(r.total / 100) }}{% else %}—{% endif %}
       </td>
       <td>
-        <span style="display:inline-block; padding:2px 8px; border-radius:10px; font-size:12px;
-          background:{% if r.is_open %}#fff4e5{% else %}#e7f0e9{% endif %};
-          color:{% if r.is_open %}#8a5a00{% else %}#1f5130{% endif %}">{{ r.status_label }}</span>
+        <span class="pill st-{{ r.status }}">{{ r.status_label }}</span>
       </td>
     </tr>
     {% endfor %}
