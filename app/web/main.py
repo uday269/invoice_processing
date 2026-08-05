@@ -11,6 +11,8 @@ import os
 from pathlib import Path
 
 import bcrypt
+from app.models.reference import AppUser, Department
+from app.models.reference import ROLES
 from fastapi import Depends, FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -131,6 +133,11 @@ def available_actions(invoice, user):
 
 from sqlalchemy import func
 
+def require_cfo(user):
+    """User administration is the CFO's alone."""
+    from app.web.deps import NotAuthenticated
+    if user.role != "cfo":
+        raise NotAuthenticated()  # sends non-CFOs back to a safe page
 
 @app.get("/", response_class=HTMLResponse)
 def dashboard(request: Request, user: AppUser = Depends(require_user), db=Depends(get_db)):
@@ -451,6 +458,70 @@ def review_submit(invoice_id: int, request: Request,
 
 from fastapi.responses import FileResponse
 
+@app.get("/admin/users", response_class=HTMLResponse)
+def users_list(request: Request, user: AppUser = Depends(require_user), db=Depends(get_db)):
+    require_cfo(user)
+    users = db.query(AppUser).order_by(AppUser.is_active.desc(), AppUser.full_name).all()
+    depts = {d.id: d.name for d in db.query(Department).all()}
+    flash = request.session.pop("flash", None)
+    flash_error = request.session.pop("flash_error", None)
+    return templates.TemplateResponse(request, "users.html", {
+        "user": user, "users": users, "depts": depts, "roles": ROLES,
+        "departments": db.query(Department).order_by(Department.name).all(),
+        "flash": flash, "flash_error": flash_error,
+    })
+
+
+@app.post("/admin/users")
+def user_create(request: Request, user: AppUser = Depends(require_user), db=Depends(get_db),
+                username: str = Form(...), full_name: str = Form(...), role: str = Form(...),
+                department_id: str = Form(""), authority_limit: str = Form(""),
+                password: str = Form(...)):
+    require_cfo(user)
+    username = username.strip()
+    if not username or not full_name.strip() or role not in ROLES:
+        request.session["flash_error"] = "Username, full name, and a valid role are required."
+        return RedirectResponse("/admin/users", status_code=303)
+    if not password.strip():
+        request.session["flash_error"] = "A password is required."
+        return RedirectResponse("/admin/users", status_code=303)
+    if db.query(AppUser).filter_by(username=username).first():
+        request.session["flash_error"] = f"Username '{username}' is already taken."
+        return RedirectResponse("/admin/users", status_code=303)
+
+    limit_cents = None
+    if authority_limit.strip():
+        limit_cents = to_cents(authority_limit)
+
+    db.add(AppUser(
+        username=username, full_name=full_name.strip(),
+        email=f"{username}@wasatch.example",
+        password_hash=bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode(),
+        role=role,
+        authority_limit_cents=limit_cents,
+        department_id=int(department_id) if department_id.strip() else None,
+        is_active=1,
+    ))
+    db.commit()
+    request.session["flash"] = f"Added user {username}."
+    return RedirectResponse("/admin/users", status_code=303)
+
+
+@app.post("/admin/users/{user_id}/toggle")
+def user_toggle(user_id: int, request: Request, user: AppUser = Depends(require_user),
+                db=Depends(get_db)):
+    require_cfo(user)
+    target = db.get(AppUser, user_id)
+    if target is None:
+        raise HTTPException(status_code=404)
+    if target.id == user.id:
+        request.session["flash_error"] = "You cannot deactivate your own account."
+        return RedirectResponse("/admin/users", status_code=303)
+    target.is_active = 0 if target.is_active else 1
+    db.commit()
+    request.session["flash"] = (
+        f"{target.full_name} is now {'active' if target.is_active else 'deactivated'}.")
+    return RedirectResponse("/admin/users", status_code=303)
 
 @app.get("/invoices/{invoice_id}/file")
 def invoice_file(invoice_id: int, user: AppUser = Depends(require_user), db=Depends(get_db)):
